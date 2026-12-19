@@ -56,7 +56,7 @@ o.bind("SUPER + SHIFT + S", "Screenshot", "omarchy-capture-screenshot")
 
 -- Replace the default workspace-layout shortcut with system lock; keep layout on Shift+Alt+L.
 hl.unbind("SUPER + L")
-o.bind("SUPER + L", "Lock", "omarchy system lock")
+o.bind("SUPER + L", "Lock", "omarchy system lock; omarchy-toggle-idle allow-idle >/dev/null")
 
 hl.unbind("SHIFT + ALT + L")
 o.bind("SHIFT + ALT + L", "Toggle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
