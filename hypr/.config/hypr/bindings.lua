@@ -30,14 +30,14 @@
 
 -- Personal bindings migrated from bindings.conf.
 
--- Preserve the Nautilus environment and terminal working-directory behavior.
-hl.unbind("SUPER + SHIFT + F")
-o.bind("SUPER + SHIFT + F", "File manager", 'GDK_BACKEND=wayland GTK_USE_PORTAL=0 GSK_RENDERER=ngl uwsm-app -- nautilus --no-desktop --new-window "$(omarchy-cmd-terminal-cwd)"')
+-- Open the file manager in the active terminal's directory.
+o.rebind("SUPER + SHIFT + F", "File manager (cwd)", { omarchy = "files-cwd" })
+o.bind("SUPER + E", "File manager (cwd)", { omarchy = "files-cwd" })
 
-hl.unbind("SUPER + ALT + SHIFT + F")
-o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", 'uwsm-app -- nautilus --new-window "$(omarchy-cmd-terminal-cwd)"')
-
-o.bind("SUPER + E", "File manager", 'GDK_BACKEND=wayland GTK_USE_PORTAL=0 GSK_RENDERER=ngl uwsm-app -- nautilus --no-desktop --new-window "$(omarchy-cmd-terminal-cwd)"')
+-- Re-enable idle locking when closing the laptop away from an external display.
+o.rebind("switch:on:Lid Switch", nil,
+  "if ! omarchy-hw-external-monitors; then omarchy-toggle-idle allow-idle >/dev/null; fi; omarchy-system-lid-close",
+  { locked = true })
 
 -- The old config moved private browsing from SUPER+SHIFT+ALT+B to SUPER+SHIFT+P.
 hl.unbind("SUPER + SHIFT + ALT + B")

@@ -32,6 +32,9 @@
           "weekStartDay": "sunday"
         },
         {
+          "id": "omarchy.elsewhen"
+        },
+        {
           "id": "omarchy.keyboard-layout"
         },
         {
@@ -68,10 +71,10 @@
           "id": "omarchy.network"
         },
         {
-          "id": "omarchy.audio"
+          "id": "omarchy.monitor"
         },
         {
-          "id": "omarchy.monitor"
+          "id": "omarchy.audio"
         },
         {
           "id": "mike.cpu",
