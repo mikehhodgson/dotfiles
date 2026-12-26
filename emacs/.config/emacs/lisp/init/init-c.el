@@ -14,6 +14,9 @@
 
 ;;; Code:
 
+(add-hook 'c-mode-hook
+          (lambda () (setq-local c-basic-offset 4)))
+
 (defun my/c-eglot-disable-on-type-formatting ()
   "Disable Eglot on-type formatting in `c-mode' buffers."
   (when (eq major-mode 'c-mode)
