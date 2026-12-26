@@ -1,1 +1,4 @@
 ^/QUICKSHELL\.md$
+^/README\.md$
+# Folio needs the executable and manifest in the same resolved plugin directory
+^/\.folio-plugins$

@@ -48,6 +48,8 @@ o.window("steam_app_220200", {
 
 o.window("Gitk", { maximize = true })
 
+o.window("^org[.]omarchy[.]btop$", { maximize = true })
+
 o.window("xdg-desktop-portal-gtk", {
   focus_on_activate = true,
   float = true,

@@ -54,3 +54,4 @@ alias src='cd ~/src'
 alias cx='codex'
 alias cxr='codex resume'
 
+alias agent='omarchy agent --inline'

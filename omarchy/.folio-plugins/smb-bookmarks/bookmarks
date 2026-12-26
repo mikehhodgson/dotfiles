@@ -1,0 +1,16 @@
+#!/bin/sh
+bookmarks="${XDG_CONFIG_HOME:-$HOME/.config}/folio/bookmarks.json"
+
+jq '
+  {
+    items: [
+      .[] | select(.uri | strings | test("^smb://[^/?#]+/[^/?#]+"))
+      | {
+          id: .uri,
+          name: (if (.label // "") == "" then (.uri | rtrimstr("/")) else .label end),
+          icon: "peer",
+          open: { mount: .uri }
+        }
+    ]
+  }
+' "$bookmarks" 2>/dev/null || printf '{"items":[]}\n'
