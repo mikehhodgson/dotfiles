@@ -28,6 +28,24 @@ require("hypr.autostart")
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
+-- Match the width of a 50/50 split when Omarchy's single-window toggle is on.
+local state = require("default.hypr.paths").state_home
+local flag = io.open(state .. "/omarchy/toggles/hypr/single-window-aspect-ratio.lua", "r")
+if flag then
+  flag:close()
+  local monitor = hl.get_active_monitor()
+  if monitor then
+    local width, height = monitor.width, monitor.height
+    if monitor.transform % 2 == 1 then
+      width, height = height, width
+    end
+    local reserved = monitor.reserved
+    width = width / monitor.scale - reserved.left - reserved.right
+    height = height / monitor.scale - reserved.top - reserved.bottom
+    hl.config({ layout = { single_window_aspect_ratio = { width / (2 * height), 1 } } })
+  end
+end
+
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 
