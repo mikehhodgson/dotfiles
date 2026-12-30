@@ -8,37 +8,51 @@ BarWidget {
   id: root
   moduleName: "omarchy.workspaces"
 
-  function workspaceById(id) {
+  function specialWorkspaceVisible(name) {
+    return Hyprland.monitors.values.some(function(monitor) {
+      return monitor.lastIpcObject?.specialWorkspace?.name === name
+    })
+  }
+
+  function workspaceByKey(key) {
     var values = Hyprland.workspaces.values
     for (var i = 0; i < values.length; i++) {
-      if (values[i].id === id) return values[i]
+      if (workspaceKey(values[i]) === key) return values[i]
     }
 
     return null
   }
 
-  function workspaceIds() {
+  function workspaceKeys() {
     var ids = [1, 2, 3, 4, 5]
+    var specials = []
     var values = Hyprland.workspaces.values
 
     for (var i = 0; i < values.length; i++) {
-      var id = values[i].id
-      if (((id < 0 && values[i].name.indexOf("special:") === 0) || (id > 0 && id <= 10)) && ids.indexOf(id) === -1) ids.push(id)
+      var key = workspaceKey(values[i])
+      if (typeof key === "string") {
+        if (specials.indexOf(key) === -1) specials.push(key)
+      } else if (key > 0 && key <= 10 && ids.indexOf(key) === -1) {
+        ids.push(key)
+      }
     }
 
-    ids.sort(function(left, right) { return (left < 0 ? 100 - left : left) - (right < 0 ? 100 - right : right) })
-    return ids
+    ids.sort(function(left, right) { return left - right })
+    return ids.concat(specials.sort())
   }
 
-  function focusWorkspace(id) {
+  function workspaceKey(workspace) {
+    return workspace.name.indexOf("special:") === 0 ? workspace.name : workspace.id
+  }
+
+  function focusWorkspace(key) {
     if (!root.bar) return
-    if (id < 0) {
-      var workspace = root.workspaceById(id)
-      var name = workspace ? workspace.name.replace(/^special:/, "") : "scratchpad"
+    if (typeof key === "string") {
+      var name = key.replace(/^special:/, "")
       root.bar.run("hyprctl dispatch " + Util.shellQuote("hl.dsp.workspace.toggle_special(" + JSON.stringify(name) + ")"))
       return
     }
-    root.bar.run("hyprctl dispatch " + Util.shellQuote("hl.dsp.focus({ workspace = \"" + id + "\" })"))
+    root.bar.run("hyprctl dispatch " + Util.shellQuote("hl.dsp.focus({ workspace = \"" + key + "\" })"))
   }
 
   readonly property real trailingGap: root.vertical ? 0 : Style.spaceReal(1.5)
@@ -50,28 +64,33 @@ BarWidget {
     id: grid
     anchors.fill: parent
     anchors.rightMargin: root.trailingGap
-    columns: root.vertical ? 1 : root.workspaceIds().length
+    columns: root.vertical ? 1 : workspaceRepeater.count
     columnSpacing: root.vertical ? 0 : Style.space(1)
     rowSpacing: root.vertical ? Style.space(2) : 0
 
     Repeater {
-      model: root.workspaceIds()
+      id: workspaceRepeater
+      model: root.workspaceKeys()
 
       WidgetButton {
-        required property int modelData
+        required property var modelData
 
-        readonly property var workspace: root.workspaceById(modelData)
+        readonly property var workspace: root.workspaceByKey(modelData)
         readonly property bool occupied: workspace !== null && workspace.toplevels.values.length > 0
         readonly property bool focused: workspace !== null && workspace.focused
 
         bar: root.bar
-        text: modelData < 0 ? "SP" : (modelData === 10 ? "0" : String(modelData))
-        active: focused
+        text: {
+          if (typeof modelData === "string") return modelData === "special:qconsole" ? "QC" : "SP"
+          return modelData === 10 ? "0" : String(modelData)
+        }
+        active: modelData === "special:qconsole" || modelData === "special:scratchpad"
+          ? root.specialWorkspaceVisible(modelData) : focused
         activeColor: "#E4002B"
-        opacity: occupied || focused ? 1 : 0.5
+        opacity: occupied || active ? 1 : 0.5
         horizontalMargin: 6
         verticalPadding: 6
-        fixedWidth: root.vertical ? root.barSize : Style.space(20)
+        fixedWidth: root.vertical ? root.barSize : Style.space(typeof modelData === "string" ? 25 : 20)
         fixedHeight: root.barSize
         onPressed: function() { root.focusWorkspace(modelData) }
       }
