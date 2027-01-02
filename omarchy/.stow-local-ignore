@@ -1,4 +1,6 @@
 ^/QUICKSHELL\.md$
 ^/README\.md$
+# Omarchy copies the theme files when it applies a theme
+^/\.themes$
 # Folio needs the executable and manifest in the same resolved plugin directory
 ^/\.folio-plugins$
